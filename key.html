@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Keyboard</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eee9e3;
+  display: flex;
+  justify-content: center;
+  padding: 50px 10px;
+}
+.keyboard {
+  background: #d8d0c7;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 700px;
+  width: 100%;
+}
+textarea {
+  width: 100%;
+  height: 100px;
+  box-sizing: border-box;
+  margin-bottom: 15px;
+  padding: 12px;
+  font-size: 20px;
+  border: 0;
+  border-radius: 8px;
+  resize: vertical;
+}
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 5px 0;
+}
+button {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 3px;
+  border: 0;
+  border-radius: 7px;
+  background: white;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 3px #aaa;
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.wide { flex: 1.7; }
+.space { flex: 5; }
+</style>
+</head>
+<body>
+<div class="keyboard">
+<textarea id="output" placeholder="Start typing..."></textarea>
+<div id="keys"></div>
+</div>
+<script>
+const rows = [
+  ["1","2","3","4","5","6","7","8","9","0"],
+  ["q","w","e","r","t","y","u","i","o","p"],
+  ["a","s","d","f","g","h","j","k","l"],
+  ["Shift","z","x","c","v","b","n","m","Backspace"],
+  ["Caps","Space","Enter"]
+];
+
+const output = document.getElementById("output");
+const container = document.getElementById("keys");
+let caps = false;
+let shift = false;
+
+rows.forEach(row => {
+  const line = document.createElement("div");
+  line.className = "row";
+
+  row.forEach(key => {
+    const button = document.createElement("button");
+    button.textContent = key === "Space" ? " " : key;
+    
+    if (["Shift","Caps","Backspace","Enter"].includes(key))
+      button.classList.add("wide");
+    if (key === "Space") button.classList.add("space");
+
+    button.onclick = () => {
+      output.focus();
+      const start = output.selectionStart;
+      const end = output.selectionEnd;
+      let value = output.value;
+      let insert = key;
+
+      if (key === "Backspace") {
+        if (start === end && start > 0) {
+          output.value = value.slice(0,start-1) + value.slice(end);
+          output.setSelectionRange(start-1,start-1);
+        } else {
+          output.value = value.slice(0,start) + value.slice(end);
+          output.setSelectionRange(start,start);
+        }
+      } else if (key === "Shift") {
+        shift = !shift;
+      } else if (key === "Caps") {
+        caps = !caps;
+      } else if (key === "Enter") {
+        insert = "\n";
+      } else if (key === "Space") {
+        insert = " ";
+      } else {
+        insert = (caps !== shift)
+          ? key.toUpperCase()
+          : key.toLowerCase();
+      }
+
+      if (!["Backspace","Shift","Caps"].includes(key)) {
+        output.setRangeText(insert,start,end,"end");
+        if (shift && key.length === 1) shift = false;
+      }
+    };
+
+    line.appendChild(button);
+  });
+  container.appendChild(line);
+});
+</script>
+</body>
+</html>
